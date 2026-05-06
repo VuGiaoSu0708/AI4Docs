@@ -1,0 +1,52 @@
+```
+================================================================================
+                     Highlight Agent Sequence
+================================================================================
+
+  User          React UI        FastAPI         Agent      PostgreSQL    LLM/Crawl4AI
+    |               |               |              |              |         |
+    | Select text   |               |              |              |         |
+    | in document   |               |              |              |         |
+    |-------------->|               |              |              |         |
+    |               | useHighlight captures:                     |         |
+    |               |   selected_text, section_id, position      |         |
+    |               |               |              |              |         |
+    |               | HighlightToolbar appears                   |         |
+    |<--------------|               |              |              |         |
+    |               |               |              |              |         |
+    | Click action  |               |              |              |         |
+    | (e.g. Research)|              |              |              |         |
+    |-------------->|               |              |              |         |
+    |               | POST /api/v1/agents/research               |         |
+    |               | {document_id, section_id, selected_text}   |         |
+    |               |-------------->|              |              |         |
+    |               |               | Route to ResearchAgent     |         |
+    |               |               |-------------->|              |         |
+    |               |               |              | LLM generates queries   |
+    |               |               |              |---------------------------->|
+    |               |               |              |              |         |
+    |               |               |              | Crawl4AI search         |
+    |               |               |              |---------------------------->|
+    |               |               |              |              |         |
+    |               |               |              |              | Web pages
+    |               |               |              |              |         |
+    |               |               |              | Extract content         |
+    |               |               |              |<----------------------------|
+    |               |               |              |              |         |
+    |               |               |              | LLM synthesizes answer  |
+    |               |               |              |---------------------------->|
+    |               |               |              |<----------------------------|
+    |               |               |              |              |         |
+    |               |               |              | Store in Highlight      |
+    |               |               |              |---------------------------->|
+    |               |               |              |              |         |
+    |               |  Return result + sources     |              |         |
+    |               |<--------------|              |              |         |
+    |               |               |              |              |         |
+    |               | AgentResultPanel (side drawer)             |         |
+    |               | Tabs: Result | Sources | Related            |         |
+    |<--------------|               |              |              |         |
+    |               |               |              |              |         |
+
+================================================================================
+```

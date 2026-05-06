@@ -1,0 +1,231 @@
+================================================================================
+                          AI4Docs - Project Summary
+================================================================================
+
+PROJECT OVERVIEW
+----------------
+AI4Docs is a localhost-only document processing and AI agent platform.
+It provides document parsing, OCR, translation, web crawling, semantic search,
+and AI-powered annotation capabilities. No authentication is required.
+
+================================================================================
+
+TECHNOLOGY STACK
+----------------
+
+Backend:
+  - Python 3.11
+  - FastAPI (async web framework)
+  - Celery + Celery Beat (task queue + scheduler)
+  - SQLAlchemy 2.0 (ORM)
+  - Pydantic v2 (data validation)
+  - PostgreSQL 16 + pgvector (database + vector embeddings)
+  - Redis (broker + cache)
+
+Frontend:
+  - React 19
+  - Vite (build tool)
+  - TypeScript (strict mode)
+  - Tailwind CSS
+  - shadcn/ui (component library)
+  - TanStack Query (data fetching)
+  - Zustand (state management)
+
+Infrastructure:
+  - Docker Compose (orchestration)
+  - Nginx (frontend serving)
+
+AI / ML:
+  - OCR: RapidOCR (primary), EasyOCR (fallback), pix2tex (formula/LaTeX)
+  - Crawler: Crawl4AI (self-hosted)
+  - LLM Routing:
+      High:   gemma4:31b-cloud (translation, complex analysis)
+      Medium: gemma4:e4b       (summarization, research synthesis)
+      Low:    gemma3:4b-cloud  (extraction, classification, search)
+
+================================================================================
+
+DOCKER SERVICES & PORTS
+-----------------------
+
+Service       | Internal Port | Host Port | Description
+--------------|---------------|-----------|----------------------------------
+frontend      | 80            | 3000      | Nginx serving React build
+backend       | 8000          | 8000      | FastAPI + Uvicorn
+worker        | -             | -         | Celery worker (default)
+worker-1      | -             | -         | Celery worker (named worker1)
+worker-2      | -             | -         | Celery worker (named worker2)
+worker-3      | -             | -         | Celery worker (named worker3)
+worker-4      | -             | -         | Celery worker (named worker4)
+scheduler     | -             | -         | Celery Beat (task scheduler)
+postgres      | 5432          | 5432      | PostgreSQL 16 + pgvector
+redis         | 6379          | 6379      | Redis (broker + cache)
+crawl4ai      | 11235         | 11235     | Crawl4AI web crawler
+
+All services communicate via the `ai4docs-network` bridge network.
+
+Named Volumes:
+  - postgres_data: PostgreSQL persistent data
+  - redis_data:    Redis persistent data
+  - storage_data:  Document storage (documents, crawls, exports, temp)
+
+================================================================================
+
+PROJECT STRUCTURE
+-----------------
+
+AI4Docs/
+  |-- backend/                  # FastAPI application
+  |     |-- app/                # Application source code
+  |     |-- alembic/            # Database migrations
+  |     |-- init/               # Database initialization scripts
+  |     |-- Dockerfile          # Backend container build
+  |     |-- requirements.txt    # Python dependencies
+  |     |-- alembic.ini         # Alembic configuration
+  |
+  |-- frontend/                 # React application
+  |     |-- src/                # Source code
+  |     |-- dist/               # Production build output
+  |     |-- Dockerfile          # Frontend container build
+  |     |-- nginx.conf          # Nginx configuration
+  |     |-- vite.config.ts      # Vite configuration
+  |     |-- tailwind.config.js  # Tailwind configuration
+  |     |-- package.json        # Node dependencies
+  |
+  |-- architecture/             # System design docs
+  |     |-- 01_system_architecture.md
+  |     |-- 02_data_flow.md
+  |     |-- 03_translation_pipeline.md
+  |     |-- 04_api_specification.md
+  |     |-- 04_crawler_integration.md
+  |     |-- 05_highlight_agent_flow.md
+  |     |-- 06_storage_audit_flow.md
+  |     |-- 07_agent_notes.md
+  |     |-- ascii_diagrams/     # ASCII architecture diagrams
+  |
+  |-- logs/                     # Session changelogs (YYYY-MM-DD_SEQ.md)
+  |-- storage/                  # Docker volume mount for files
+  |-- docker-compose.yml        # Service orchestration
+  |-- RULE.md                   # Project rules & conventions
+  |-- AGENTS.md                 # AI agent guidelines
+  |-- PROGRESS_BACKEND.md       # Backend progress tracker
+  |-- PROGRESS_FRONTEND.md      # Frontend progress tracker
+  |-- .env.example              # Environment variable template
+
+================================================================================
+
+CODING STANDARDS
+----------------
+
+Python (Backend):
+  - Type hints everywhere
+  - async/await for I/O operations
+  - PEP 8 compliance
+  - Pydantic v2 for all schemas
+  - SQLAlchemy 2.0 style (select(), session.get())
+  - Dependency injection in FastAPI routers
+  - try/except with structured error logging
+  - All functions must have docstrings
+
+TypeScript (Frontend):
+  - Strict TypeScript mode
+  - Functional components with hooks
+  - Zod or runtime validation for API responses
+  - Tailwind for styling, shadcn/ui for base components
+  - Absolute imports from @/ path alias
+  - No `any` types without explicit justification
+
+File Naming:
+  - Python: snake_case
+  - TypeScript/React: PascalCase (components), camelCase (utils)
+  - Directories: lowercase-with-hyphens
+
+Error Handling:
+  - Backend: Structured JSON errors {detail, code, message}
+  - Frontend: Toast notifications; console log in dev only
+  - Never expose stack traces in production
+
+Database:
+  - UUID primary keys (uuid7 preferred)
+  - snake_case for table/column names
+  - created_at, updated_at on all tables
+  - Migrations via Alembic
+  - pgvector VECTOR(1536) for embeddings
+
+API Design:
+  - RESTful conventions
+  - /api/v1/ prefix for all endpoints
+  - Query params for filtering and pagination
+  - SSE for real-time task progress at /api/v1/tasks/{id}/progress
+
+Docker:
+  - Multi-stage builds where possible
+  - .dockerignore files
+  - Environment variables via .env file
+  - Named volumes for persistence
+
+Docker Recomposition (After Code Changes):
+  1. docker system prune -f
+  2. docker compose down && docker compose up --build -d
+  3. docker compose ps && docker compose logs -f backend
+
+================================================================================
+
+OCR STRATEGY
+------------
+1. RapidOCR (primary engine)
+2. EasyOCR (fallback if confidence < 0.7)
+3. pix2tex for formula/LaTeX extraction
+
+CRAWLER STRATEGY (Encrypted Content)
+------------------------------------
+1. JS hooks via Crawl4AI to intercept decrypted text
+2. Screenshot + OCR fallback
+3. Network interception for API responses
+
+================================================================================
+
+KEY CONSTRAINTS
+---------------
+- No authentication (localhost only)
+- No external API keys hardcoded (use .env)
+- Support Vietnamese OCR and translation
+- Preserve document reading order (not line-by-line)
+- Formulas: extract as images + generate LaTeX + LLM explanation
+
+================================================================================
+
+OLLAMA ON WINDOWS HOST (Docker Desktop)
+---------------------------------------
+Containers cannot reach localhost:11434 because Docker Desktop runs in a VM.
+Use host.docker.internal:11434 from inside containers (already configured).
+
+Start Ollama with OLLAMA_HOST=0.0.0.0 to bind to all interfaces:
+  $env:OLLAMA_HOST="0.0.0.0"
+  ollama serve
+
+The docker-compose.yml already overrides DEFAULT_*_LLM_URL to
+http://host.docker.internal:11434/v1 for backend/worker/scheduler.
+
+================================================================================
+
+CELERY TASK QUEUES
+------------------
+Queues: translation, parse, crawl, export, celery
+
+Workers:
+  - worker  (default, concurrency=2)
+  - worker-1 (named worker1@%h, concurrency=2)
+  - worker-2 (named worker2@%h, concurrency=2)
+  - worker-3 (named worker3@%h, concurrency=2)
+  - worker-4 (named worker4@%h, concurrency=2)
+
+All workers have GPU access (NVIDIA, all devices).
+
+Scheduler:
+  - Celery Beat for periodic tasks
+
+================================================================================
+
+Generated from RULE.md and project structure analysis.
+================================================================================

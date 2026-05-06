@@ -1,0 +1,283 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - ai4docs-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai4docs
+      - REDIS_URL=redis://redis:6379/0
+      - CRAWL4AI_URL=http://crawl4ai:11235
+      - STORAGE_PATH=/app/storage
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      # Ollama on Windows host (Docker Desktop) – requires OLLAMA_HOST=0.0.0.0 on the host
+      - DEFAULT_HIGH_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_MEDIUM_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_LOW_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - crawl4ai
+    networks:
+      - ai4docs-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 -Q translation,parse,crawl,export,celery
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai4docs
+      - REDIS_URL=redis://redis:6379/0
+      - CRAWL4AI_URL=http://crawl4ai:11235
+      - STORAGE_PATH=/app/storage
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - MP_START_METHOD=spawn
+      # Ollama on Windows host (Docker Desktop) – requires OLLAMA_HOST=0.0.0.0 on the host
+      - DEFAULT_HIGH_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_MEDIUM_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_LOW_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - crawl4ai
+    networks:
+      - ai4docs-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  worker-1:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 -Q translation,parse,crawl,export,celery -n worker1@%h
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai4docs
+      - REDIS_URL=redis://redis:6379/0
+      - CRAWL4AI_URL=http://crawl4ai:11235
+      - STORAGE_PATH=/app/storage
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - MP_START_METHOD=spawn
+      - DEFAULT_HIGH_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_MEDIUM_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_LOW_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - crawl4ai
+    networks:
+      - ai4docs-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  worker-2:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 -Q translation,parse,crawl,export,celery -n worker2@%h
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai4docs
+      - REDIS_URL=redis://redis:6379/0
+      - CRAWL4AI_URL=http://crawl4ai:11235
+      - STORAGE_PATH=/app/storage
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - MP_START_METHOD=spawn
+      - DEFAULT_HIGH_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_MEDIUM_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_LOW_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - crawl4ai
+    networks:
+      - ai4docs-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  worker-3:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 -Q translation,parse,crawl,export,celery -n worker3@%h
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai4docs
+      - REDIS_URL=redis://redis:6379/0
+      - CRAWL4AI_URL=http://crawl4ai:11235
+      - STORAGE_PATH=/app/storage
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - MP_START_METHOD=spawn
+      - DEFAULT_HIGH_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_MEDIUM_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_LOW_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - crawl4ai
+    networks:
+      - ai4docs-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  worker-4:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 -Q translation,parse,crawl,export,celery -n worker4@%h
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai4docs
+      - REDIS_URL=redis://redis:6379/0
+      - CRAWL4AI_URL=http://crawl4ai:11235
+      - STORAGE_PATH=/app/storage
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - MP_START_METHOD=spawn
+      - DEFAULT_HIGH_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_MEDIUM_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_LOW_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      - postgres
+      - redis
+      - crawl4ai
+    networks:
+      - ai4docs-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A app.tasks.celery_app beat --loglevel=info
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai4docs
+      - REDIS_URL=redis://redis:6379/0
+      - STORAGE_PATH=/app/storage
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      # Ollama on Windows host (Docker Desktop) – requires OLLAMA_HOST=0.0.0.0 on the host
+      - DEFAULT_HIGH_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_MEDIUM_LLM_URL=http://host.docker.internal:11434/v1
+      - DEFAULT_LOW_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      - redis
+    networks:
+      - ai4docs-network
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ai4docs
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init:/docker-entrypoint-initdb.d
+    networks:
+      - ai4docs-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - ai4docs-network
+
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    ports:
+      - "11235:11235"
+    shm_size: "1g"
+    environment:
+      - CRAWL4AI_API_TOKEN=""
+    networks:
+      - ai4docs-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  storage_data:
+
+networks:
+  ai4docs-network:
+    driver: bridge

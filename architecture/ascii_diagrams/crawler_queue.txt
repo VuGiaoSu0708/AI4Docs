@@ -1,0 +1,59 @@
+```
+================================================================================
+                     Crawler Pipeline Sequence
+================================================================================
+
+  User          React UI        FastAPI         Celery      Crawl4AI    PostgreSQL
+    |               |               |              |              |         |
+    | Submit URL    |               |              |              |         |
+    | or Title      |               |              |              |         |
+    |-------------->|               |              |              |         |
+    |               | POST /api/v1/crawler/jobs    |              |         |
+    |               |-------------->|              |              |         |
+    |               |               | Create Task + CrawlJob record           |
+    |               |               |---------------------------->|         |
+    |               |               | Queue crawl_content task     |         |
+    |               |               |-------------->|              |         |
+    |               |  Return task_id              |              |         |
+    |               |<--------------|              |              |         |
+    |               |               |              |              |         |
+    |   SSE Progress|               |              |              |         |
+    |<-----------------------------------------------------------|         |
+    |               |               |              |              |         |
+    |               |               |              | If title only:          |
+    |               |               |              |   Search for URL        |
+    |               |               |              |   LLM ranks results     |
+    |               |               |              |              |         |
+    |               |               |              | Configure JS hooks      |
+    |               |               |              |---------------------------->|
+    |               |               |              |              |         |
+    |               |               |              | POST /crawl              |
+    |               |               |              |---------------------------->|
+    |               |               |              |              |         |
+    |               |               |              |              | Render page
+    |               |               |              |              | Execute JS
+    |               |               |              |              | Extract Markdown
+    |               |               |              |              |         |
+    |               |               |              | Return result|         |
+    |               |               |              |<----------------------------|
+    |               |               |              |              |         |
+    |               |               |              | If text empty/low:      |
+    |               |               |              |   Screenshot            |
+    |               |               |              |   OCR (Rapid/Easy)      |
+    |               |               |              |              |         |
+    |               |               |              | Parse into sections     |
+    |               |               |              | Save to storage/crawls/ |
+    |               |               |              |              |         |
+    |               |               |              | Create Document record  |
+    |               |               |              |---------------------------->|
+    |               |               |              | Optionally queue translate
+    |               |               |              |              |         |
+    |               |               |              | Update Task (completed) |
+    |               |               |              |---------------------------->|
+    |               |               |              |              |         |
+    |  "Crawl Complete!"            |              |              |         |
+    |<-----------------------------------------------------------|         |
+    |               |               |              |              |         |
+
+================================================================================
+```
